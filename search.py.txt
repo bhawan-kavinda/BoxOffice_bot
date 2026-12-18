@@ -1,0 +1,68 @@
+# =====================================================================
+# search.py  -  SITE SCRAPING LOGIC (PSEUDO CODE ONLY, NOT RUNNABLE)
+# =====================================================================
+# ROLE:
+#   Everything that depends on the movie website's HTML lives here.
+#   It knows NOTHING about Telegram.
+#
+# IMPORTS:
+#   from browser import BrowserManager
+#   rapidfuzz            (fuzzy name matching and scoring)
+#   dataclasses.dataclass
+#   selenium By, WebDriverWait, expected_conditions
+#   asyncio              (asyncio.to_thread)
+#
+# SELECTORS (constants at the very top; if the site changes, edit ONLY here):
+#   SEARCH_ICON_SEL     = css selector of the search icon button
+#   SEARCH_INPUT_SEL    = css selector of the search text box
+#   RESULT_CARD_SEL     = css selector of one result card
+#   CARD_TITLE_SEL      = title inside a card
+#   CARD_THUMB_SEL      = img inside a card (read the src attribute)
+#   CARD_LINK_SEL       = link inside a card (read the href attribute)
+#   CARD_TYPE_HINT      = how to tell movie vs series (badge text or url pattern)
+#   DETAIL_DESC_SEL     = description paragraph on the detail page
+#
+# DATA MODEL:
+#   Item (dataclass):
+#       title        : str
+#       kind         : "movie" or "series"
+#       thumb_url    : str
+#       detail_url   : str
+#       description  : str   (empty until the detail page is opened)
+#
+# PUBLIC FUNCTION (async, called by tg.py):
+#   search_site(browser, site_url, query):
+#       return await asyncio.to_thread(_search_blocking, ...)
+#       # Selenium is synchronous. to_thread keeps the bot responsive.
+#
+# PRIVATE FUNCTION _search_blocking(browser, site_url, query):
+#       with browser.lock:                      # one search at a time
+#           driver = browser.get_driver()
+#           driver.get(site_url)
+#           wait until SEARCH_ICON_SEL is clickable -> click it
+#           wait until SEARCH_INPUT_SEL is visible
+#           clear input, type query, press ENTER
+#           wait until RESULT_CARD_SEL appears
+#               (on timeout: return (None, []) meaning "nothing found")
+#
+#           items = []
+#           for each card found by RESULT_CARD_SEL:
+#               read title, thumb src, link href, kind from the card
+#               append Item(...)
+#
+#           score each item:  rapidfuzz ratio between query and item.title
+#           sort items by score, highest first
+#
+#           best = items[0]  (only if score is above a minimum, example 50)
+#           open best.detail_url in the same driver
+#           wait for DETAIL_DESC_SEL -> best.description = its text
+#
+#           related = the remaining items (limit about 10)
+#           split related into movies and series by Item.kind
+#
+#       return (best, related_movies, related_series)
+#
+# ERROR RULE:
+#   Any selenium timeout or exception inside is caught here.
+#   Return an empty result. Never let it crash the bot.
+# =====================================================================

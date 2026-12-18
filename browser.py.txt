@@ -1,0 +1,43 @@
+# =====================================================================
+# browser.py  -  BROWSER ENGINE (PSEUDO CODE ONLY, NOT RUNNABLE)
+# =====================================================================
+# ROLE:
+#   Owns the Chromium process and the Selenium driver.
+#   It knows NOTHING about the movie site or Telegram.
+#   It only gives other files a ready-to-use driver.
+#
+# IMPORTS:
+#   selenium.webdriver, selenium Options, selenium Service
+#   threading   (for the lock)
+#
+# CLASS BrowserManager:
+#
+#   __init__(chromium_path, chromedriver_path):
+#       store both paths
+#       self.driver = None
+#       self.lock = threading.Lock()   # only one request uses the driver at a time
+#
+#   start():
+#       build Options:
+#           binary_location = chromium_path
+#           add flags: --headless=new, --no-sandbox, --disable-gpu,
+#                      --disable-dev-shm-usage, --window-size=1280,900
+#           set prefs to block images, fonts, media
+#               (we only need the thumbnail URL text, not the image file)
+#       build Service(chromedriver_path)
+#       self.driver = webdriver.Chrome(service, options)
+#       set page load timeout (example: 30 seconds)
+#
+#   get_driver():
+#       if self.driver is None OR the driver session is dead:
+#           call start() again          # auto-restart after a crash
+#       return self.driver
+#
+#   close():
+#       if driver exists: driver.quit(); self.driver = None
+#
+# NOTES:
+#   - chromedriver major version MUST match Chromium (158.x).
+#   - The lock lives here, but search.py is the one that acquires it
+#     around a full search so two users never mix pages.
+# =====================================================================

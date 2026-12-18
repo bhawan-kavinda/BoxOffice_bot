@@ -1,0 +1,30 @@
+# =====================================================================
+# main.py  -  ENTRY POINT (PSEUDO CODE ONLY, NOT RUNNABLE)
+# =====================================================================
+# ROLE:
+#   Starts everything and wires the parts together.
+#   Contains NO scraping logic and NO Telegram handler logic.
+#
+# IMPORTS (what this file needs from other files):
+#   from browser import BrowserManager      # the Chromium/Selenium engine
+#   from tg import build_app                # builds the Telegram bot app
+#
+# CONFIG (keep at top of file, or load from config.json):
+#   BOT_TOKEN        = token from @BotFather
+#   SITE_URL         = base url of the movie website
+#   CHROMIUM_PATH    = output of `which chromium` in Termux
+#   CHROMEDRIVER_PATH= output of `which chromedriver` in Termux
+#
+# FLOW:
+#   1. Read config values.
+#   2. Create ONE BrowserManager(CHROMIUM_PATH, CHROMEDRIVER_PATH).
+#   3. Call browser.start()          -> launches headless Chromium once.
+#   4. Call build_app(BOT_TOKEN, browser, SITE_URL)
+#        -> returns a Telegram application that already knows the browser.
+#   5. Run polling (bot waits for user messages).
+#   6. In a finally block: browser.close()  -> Chromium never stays running.
+#
+# WHY ONE BROWSER:
+#   Termux has little RAM. Starting Chromium per request is slow and heavy.
+#   We start once and reuse.
+# =====================================================================

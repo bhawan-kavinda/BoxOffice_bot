@@ -1,0 +1,64 @@
+# =====================================================================
+# tg.py  -  TELEGRAM LAYER (PSEUDO CODE ONLY, NOT RUNNABLE)
+# =====================================================================
+# ROLE:
+#   Talks to Telegram users. Formats messages.
+#   It knows NO HTML selectors and NO browser details.
+#   (File is named tg.py, NOT telegram.py, to avoid clashing with
+#    the python-telegram-bot package which is also called "telegram".)
+#
+# IMPORTS:
+#   from search import search_site
+#   python-telegram-bot: Application, CommandHandler, MessageHandler,
+#                        CallbackQueryHandler, InlineKeyboardMarkup,
+#                        InlineKeyboardButton, filters
+#
+# FUNCTION build_app(bot_token, browser, site_url):
+#       app = Application builder with bot_token
+#       app.bot_data["browser"]  = browser      # shared storage for handlers
+#       app.bot_data["site_url"] = site_url
+#       app.bot_data["cache"]    = {}           # item id -> Item, for buttons
+#       register handlers:
+#           /start                -> start_handler
+#           any plain text        -> text_handler
+#           inline button presses -> button_handler
+#       return app
+#
+# HANDLER start_handler(update, context):
+#       send a short welcome: "Send a movie or series name."
+#
+# HANDLER text_handler(update, context):
+#       query = the user's message text
+#       status = send "Searching..."
+#       browser  = context.bot_data["browser"]
+#       site_url = context.bot_data["site_url"]
+#       best, movies, series = await search_site(browser, site_url, query)
+#
+#       if best is None:
+#           edit status to "Not found. Try another name." and stop
+#
+#       caption = best.title + blank line + best.description
+#           (Telegram caption limit is 1024 chars; cut if longer)
+#       send_photo(photo = best.thumb_url, caption = caption)
+#           if send_photo fails (bad thumb url): send_message with the caption
+#
+#       build related list message:
+#           section "Movies":  one inline button per related movie
+#           section "Series":  one inline button per related series
+#           each button callback_data = short id
+#           store id -> Item in context.bot_data["cache"]
+#           (callback_data has a 64 byte limit, so never put the url in it)
+#       send that message with the InlineKeyboardMarkup
+#       delete the "Searching..." status message
+#
+# HANDLER button_handler(update, context):
+#       answer the callback query (removes the loading spinner)
+#       item = cache lookup by callback_data id
+#       if item missing: tell user "Expired, search again"
+#       else send photo + caption of that item, same format as above
+#           (if description is empty, it can be fetched lazily via search.py)
+#
+# NOTES:
+#   - All user-visible text is English.
+#   - Wrap handlers in try/except and send a friendly error message.
+# =====================================================================
